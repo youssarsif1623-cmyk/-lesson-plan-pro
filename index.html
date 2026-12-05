@@ -36,7 +36,8 @@ details summary{cursor:pointer;font-weight:700;color:var(--ac)}
 <header><h1>📝 مولّد المذكرات الذكي</h1><p>ارفع صورة صفحة الكتاب، وتحصل على مذكرة جاهزة بصيغة وورد</p></header>
 <main>
 <div class="card"><div class="step"><i>1</i>ارفع صور الكتاب</div>
-<label class="drop" for="file">📷 اضغط لاختيار صورة أو التقاطها<small>يمكنك إضافة عدة صور لنفس الدرس</small></label><input id="file" type="file" accept="image/*" capture="environment" multiple>
+<label class="drop" for="file">📷 اضغط لاختيار صورة أو التقاطها<small>يمكنك إضافة عدة صور لنفس الدرس</small></label><input id="file" type="file" accept="image/*,.jpg,.jpeg,.png,.webp" multiple style="display:none">
+
 <div class="thumbs" id="thumbs"></div><div id="cnt" style="color:var(--mut);margin-top:6px;font-size:.85rem"></div></div>
 <div class="card"><div class="step"><i>2</i>الإعدادات</div>
 <div class="grid"><div><label>رمز الدخول (إذا طلبه مسؤول الموقع)</label><input id="access" type="password" placeholder="اتركه فارغاً إذا لم يُطلب منك" dir="ltr" autocomplete="off"></div>
