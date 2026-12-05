@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مولّد المذكرات الذكي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;--bg:#f7f2fa;--fg:#241a2b;--card:#fff;--bd:#eadcf0;--ac:#a62b95;--ac2:#6a3cc4;--mut:#74627c;--ok:#1f8a5b}
+@media (prefers-color-scheme:dark){:root{--bg:#17101a;--fg:#f4eaf7;--card:#241a28;--bd:#41304a;--ac:#e07bd0;--ac2:#9f86f0;--mut:#b9a5bf}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:Cairo,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}
+header{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;padding:28px 16px 56px;text-align:center}
+header h1{margin:0;font-size:1.6rem}header p{margin:6px 0 0;opacity:.9}
+main{max-width:860px;margin:-34px auto 40px;padding:0 14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 6px 24px rgba(80,30,100,.08)}
+.step{display:flex;align-items:center;gap:10px;font-weight:700;margin-bottom:10px}.step i{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.9rem}
+.drop{display:block;border:2px dashed var(--ac);border-radius:14px;padding:22px;text-align:center;cursor:pointer;font-weight:700;color:var(--ac)}
+.drop small{display:block;color:var(--mut);font-weight:400}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+.thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.th{position:relative}.th img{height:88px;border-radius:10px;border:1px solid var(--bd)}
+.th button{position:absolute;top:-6px;left:-6px;width:22px;height:22px;padding:0;border-radius:50%;font-size:.7rem;background:#c0392b}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+label{font-size:.78rem;color:var(--mut);display:block;margin-bottom:2px}
+input,select{width:100%;padding:9px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--fg);font:inherit}
+button{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border:0;border-radius:12px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer}
+button.s{background:transparent;color:var(--ac);border:1.5px solid var(--ac)}button:disabled{opacity:.45;cursor:not-allowed}
+.big{width:100%;margin-top:12px;font-size:1.05rem}
+#msg{color:var(--mut);text-align:center;margin-top:8px;min-height:1.5em}
+details summary{cursor:pointer;font-weight:700;color:var(--ac)}
+.wrap{overflow-x:auto;border-radius:10px}
+#paper{background:#fff;color:#000;padding:10px;min-width:680px}
+#paper table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}
+#paper td{border:2px solid #000;padding:4px 6px;vertical-align:top}
+#paper td.h{background:#f8a5f5;font-weight:700;text-align:center;vertical-align:middle}
+#paper td.st{font-weight:700;text-align:center;vertical-align:middle}
+#paper img{width:70px;display:block;margin:8px auto}
+.ln{min-height:1.3em;outline:none}.ln:focus{background:#fff6c8}
+</style></head><body>
+<header><h1>📝 مولّد المذكرات الذكي</h1><p>ارفع صورة صفحة الكتاب، وتحصل على مذكرة جاهزة بصيغة وورد</p></header>
+<main>
+<div class="card"><div class="step"><i>1</i>ارفع صور الكتاب</div>
+<label class="drop" for="file">📷 اضغط لاختيار صورة أو التقاطها<small>يمكنك إضافة عدة صور لنفس الدرس</small></label><input id="file" type="file" accept="image/*" capture="environment" multiple>
+<div class="thumbs" id="thumbs"></div><div id="cnt" style="color:var(--mut);margin-top:6px;font-size:.85rem"></div></div>
+<div class="card"><div class="step"><i>2</i>الإعدادات</div>
+<div class="grid"><div><label>رمز الدخول (إذا طلبه مسؤول الموقع)</label><input id="access" type="password" placeholder="اتركه فارغاً إذا لم يُطلب منك" dir="ltr" autocomplete="off"></div>
+<div><label>الدقة</label><select id="model"><option value="gemini-3.8-flash">Gemini Flash (الحصة المجانية)</option></select></div></div>
+<p style="font-size:.8rem;color:var(--mut);margin:8px 0 0">يعمل الموقع عبر Gemini؛ لا يحتاج الزائر إلى مفتاح API.</p>
+<details style="margin-top:10px"><summary>بيانات الترويسة (المدرسة، الأستاذة...)</summary><div class="grid" id="fields" style="margin-top:8px"></div></details>
+<button class="big" id="go" disabled>✨ املأ المذكرة تلقائياً</button><button class="s big" id="stop" hidden>إيقاف</button><div id="msg"></div></div>
+<div class="card"><div class="step"><i>3</i>راجع البيانات المستخرجة <span style="font-weight:400;font-size:.8rem;color:var(--mut)">(عدّلها إن لزم، أو اكتبها يدوياً)</span></div>
+<div class="grid"><div><label>الحرف</label><input id="d_letter"></div><div><label>المقاطع</label><input id="d_syllables"></div><div><label>كلمات الصفحة (بفاصلة)</label><input id="d_words"></div><div><label>كلمات في البداية</label><input id="d_start"></div><div><label>كلمات في الوسط</label><input id="d_middle"></div><div><label>كلمات في النهاية</label><input id="d_end"></div></div>
+<button class="s big" id="mk">🔄 أعد إنشاء المذكرة من هذه البيانات</button></div>
+<div class="card" id="out" hidden><div class="step"><i>4</i>مذكرتك جاهزة</div>
+<button class="big" id="dl" disabled>⬇ تحميل المذكرة بصيغة وورد</button>
+<p style="font-size:.8rem;color:var(--mut)">اضغط على أي سطر في الجدول لتعديله قبل التحميل.</p><div class="wrap"><div id="paper"></div></div></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+<script>if(!window.docx)document.write('<script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"><\/script>')</script>
+<script>
+const BF="iVBORw0KGgoAAAANSUhEUgAAAGAAAACSCAMAAACNHD8YAAAAwFBMVEX//////v///P////7///3//f7//vv//vb+///+/v/+/v79///8///9/v76///9/P7+/v39/f39/P3+/fz9/vb8/fz5/Pv6/Pj4/O/9+Pv+9Pr09vD27PH1z+Hi6trc4NTYzc/DzL27vbN5x77tq8nsmr+5prLgfbW6e6yVnI9bnZaCfIBRd2LKZKLCVJWsWJ90Wo9RV0CsQK+oPYFhP2eVJoJpFloqXDQjTiUsQSwoME8kMRAcHkUYHQ0MCSgIBwb4qR2qAAAXNklEQVR42r2bC3uaSrSGRxBEjAFBQAS51RAIpEpC0nqL//9fnW/NYNQkPXu3u+fM052muax3Zs26zsxm7P9w6BOdsf8ngDYaja6+1+v9VYB2c3t7Ozp9jk96kiQppnmDMdL+BgDyb2/E5yNC9XxfMk2Tf/kvAyD/dqwxQ5JkTRudF/a3VESf3ZiWL/nzuQTcf5j/15vMAQzSw8Vi7ht/30w16EXTen64WC4XYehLvb/tBzKMx1Lmi7siXy4WoWEwGT+l9/4OwDKY7Vs2FLQsivs7rMG3dNudMMf5OwDfVyyLMSygAOD+Lgmx0YrrsMnkbwEs/LF8AFarorhbzCXDsFznL1iRNiKXtSyJzGfBASsCzMMw9CZXOyDL8p+YKXcEhSlhkuf5YnG/en4usMtJnsaBqVsO03VdiO/3+38MMJkUZkW1KvKCAHfLvCjLNNQmnqfjp8mcbBuIP1ERXE1j+HeYpJBeFKv1GhtdFXkWB4wA4hd0z5NJSfIf+8HQ8LGIsqjaCqPIYak6m7iO7nowJmYTgEFL8p8CMCTsQ0mAMk9CX1FAnTAvTpOAAaNCtPwfAMrE0dh8kVVNU2UwU83yJ2OZBUlZYTcU3XGHQ8P8TyvQhrD9IGuaMlJ8v8dsx5GNpGq37bqMmB/AMVzlXy3iVyoyDENjcVVlAXM9xXQcexjm7Xa73W+rBH7oOI7+nwDayDDMGPYZyIhBpmczK66223b79ravoi5s/BcA00xVjbIyi1RYjubYbJ7W+y3kv721edgja/5vAKaqapCWZax6HmO2zaCh/X4P8bDcPDQsAej/IQBONJ0KwGDqyX0VgBL6379t8yhbr7PQkPke/CPhV4C+SoCEA9S+ij2Iqu0GS6iSBHtRxUy3mIxV/g5Als/+r05ns8EMhp8CYMN3AdhsDoc6z9fYhm1uKBbr/xFAIOxZMFM9AqiOZ5kAhAAcD2VW7Wmjq9iaDM3fByDgaQLgzaZ9NS6rRLUtSxaAw3FTlpvj29vxuM0D5kz/LaAvBuTz2kiWFUXRbUWZR3mZhHNfY64LFR0OTVU1RwzoCM7g/QGAV3dm31R6zEIeQ65JEkrKBKiPh7pqDhC/rREEk8DzZp79BytwYDVWj1HaTJYYeTKXHJcl7WFTVxvIbytgszwxzCDw/j3ANPkHBBks3JaRN5d83KE28vVJkDe7pqEFbMs8L8uqzl3meQ77DYBKKjX536Yd8unfYQAwZ70ERgT5b8e3dV6sEfb2VWi4jvkbAJsD+mTcKrLBSf49Ms5c8/PmsGlIQft1DvkUM9LQYPq/B/RtyuWI/oPBQEXZtcxJOgZVRvNFtd3D0ch+1kjV6xZBowh7mtH7DYCvoOmgIogGAKjr7h8f76kAXuTthuRjAS3EPxXFertdJ8yw/qkyvgYoEL/oBirT4vHxcQUAlFVsjxtSEDS0fnoC4Gm9bXPJ8n9rBT4v6UjekgArGt/vl6So1f54OHAPw/Sf+Gi3xVz5CnBVz1xusu2/y6cNfkTd9fz8/RFqerxfbY9HrqHt+unpBFiHQ2U4vOpLe12a6DzragUqACfhtL2Pzy+cQONx1W54jACgI9AmxK4Gn2fvia13CvZfArCCxfLuZJyPj9+f38f37yjCDiIIrcXggCQAgLICJEEDtmJYim4Y+keAwDreYCGEk/Fg2mL2z1jIqlghzPFd3p8I6/V2nYdsMrRnU8gxvNnMc9FwOa7r2iTwE8DzBuGik3+STgBS1LrlgIaKim3byYcZhcwYqrPAQ5HUp3UY1DIOdcfSWVe9XgDUqTnnS+jUw2f/jP9W2IBmDRU1ZV4ja6I6gnSMtgyHlmWqiHmoo5im4KNB9bdlTT4nHFNWyUppC7ACzFsAaLQYmD7qxrSqtwLBa7AyYEHAw5EbJkmaoa3IsyyJerSMDwDZZP4iEVZ6Rxb08r7Fr/u2qg+bMkoRRR8eOAGM/b4t0zjyNDeMqFKuKlpXu6ZcEYaudg2YKF18W54Ar6+vXPpzRXF6s6mzFELKh7quSTgNcKvUddOKot92XfJ03ZZrlJdZCJmXAGcihWf592Q7nPD62rZbhNFD/e0bhD/QH3zY8hps22yaPM35hgCXl7CBY5tXb8c9KidH14cXAGu+EC7GF9DZ5ysNro43AB4evn2ra3z4RgRMdr+h0EdqgfOt21Wx3hOghNdvqWzWjQ6AjR9b3ETP4+RpKxSMDRgPAkAr4AQA9gDw3ead1tOaAEcC4HsbWBibWGeAhhTJgz+WwAMSTwU01ojQ+30thBMFhAcC7FuAO7fgwaNYtTzh1VgadHcBoGKazZOcAxYhHbMs35eCQg5i3gECQZuwbamY5wvoCFgA1cbbA1JHnXqMt6QdYKxxJ6PjFanXxSQRlgryXq4iMftvYg9o6u2eA7YdYL3F7sLjDwdkV2jI7F8ArPFwTqrB9MUC+H6Twu4q2uVtN/luEdDQYbMlS9q/L2FNzUODoIgF1Hmoy/ZlLFLGTILkucQkf35W0P39Mq8wW2zCt5N6uIbeACA76iIHj020nrbZHTdw+YDHhgs/IHVpw6FkGAqTLgDFXV5RNfompn7aAWzmnlcA23p7GmS48IzDpkpc2L35VX8g9yTpAyAnAHSx7QBiByg1UOiuOU44NhXd280BjanLdNTj5qejBNRcCgB0lvZupEWRl2dAt8m0Aoz9j1qYbCOmD+vH/LG7OjKC4+qfD0M0RmexdJrzDshRJzZHbkYPYgeAoYhANfBpR6qy4sjD5rCrEmcygVBd/3wYcmMgPBFgfgI8EiBBWU2e8G5EMCGRnrnf1XWZZVlJVSsQMH8vmOjOe9F6AiD7jG9HQ9PELvh0HMjlP94t0chW+MU30tHFAsg8u7BUP6CdzhFvd4cduVcAC3ID9xogo7RG5uMtq4LyaHlfiKouydMOsO9coa4pcW7qunM7it9orGA8ZZkloc4PD8+KOQHsfj9K02iKtlvxUYouqaorluECOaDZ8YqIbwNWQdmZb2+35w8/0BlSQooxO/djQX8COIqMnjULBrOp7Vv6fEEnUsvQT6odGqd6Qz5ESnn4lpVV03ReIQh1maSAVgkmP3Fd/csm0FbkuKzrLFBt6ipoDTnks7Q5NHmclBT1QVjncVrWXcjuCA8PZZqhe6hTF8l+MvkFoNePyuYHEdSp19OZFKLt0O20aZA5mB9XSPxrFEJBVtXlt/fI121EWW92TeYq1i/b2Anrx2XzE4SoP5uNNU2RfFSFaMWpX4Vek6pdF0nI0HhmmTBP4XWdfGTPVHPdfwKAUEbowD0XbaA+6c3iLPF0/5YOu9D6+cxF3xlll6Gbu3aDIFTHaEap0f4VIKIV/PjZlDGKQEeRFHwHAGhICzJMsQzckRnEsReUDw+XAMQKlB2IQdrYGY1G1/cxZ4AZZTUBfjZVGsg91GhQaJjmAARl/fPwE0tzx6g8b5NqK7yg41BA3WzL2HXHo38GgPCzToMRGnIOKNOZkza7nzv6qhfFUUBHdxjwr1oIp1DaVMlo5N7+GjBmZvAOoK2mcpOxAJ48i0rMH9hshjmUWdmeKsdTHji+NWXi3prjm9ubfwWgrY5nrqP3AmzyDAvYcSrMYIcKteLJkZoFMaiGjIbMddjo5pcAHYCUA0AQWx24Wi9IsmSQ/eCAsizpE3DyLeWbE2HbVnnYG09O90BfA/qmMwOgI2A0FFoMWsEgwxbgO1X9k0B17JaoTVpKjrCdGtYboSP/J4BseyZ0/fOkJE4YKx4BAOYqwvx/kI1lVRmGOR0Ll8gWSJDs1nXEXdj/BnBhjT8uANBJNIUfpNOIVNPUDTA/dk1Z1pTVEwSuKAwDWM54/H7F92sAA8DDLl8S4FpTcjTS3Y+q5Fu9wwLKNHS0pKkCcW2Insy5vdHEIPlfA0yVmTGm+vM8dk1KnhyRo9VlSTvxA/46CxyUsmldBpbnefqtK+53+OQ/zv+yw+nbEy9rLuT/pKYmolDhUYiuKCBALbM+Mx3Hj9MYBXkSaiNQVFVRkNNpaO+3HWIlZ4Bs2yyuftB+7sQ6yCQ5IEhLEo7+BvJnaPksRVURw5EzFnNzOhgMfF+ReuMzQHu/Iz4Bej10+n3ytQsl7X6WPNjhywQo4wjyp0FgMXU6NRW6yUNSGszCEDUnCp7R+70tXQfdfgAopj1FVGh2Z8KOtlQAqMnMpmwazKipxyqmfdT7/JqtK5oB0P5XQK+Hln0Qc2/9AJjFFRIWPM+Z2INZEKFhzdIoSorV4/1ijt6OCL7Cb3E1fiLyFQD1ijeF4V8Qdrs6QyHQnwYoeyqkiWBKR/4V4igUlnIAHfxQM7GYD29dLpXmOnw3p8sVMDadTWcpEfgAoOGVxpTx1DyAClPKvjSaMl3cAyAaCd64AHAjVnDx3ODdiuiJAHOgWzhuvTsNmI4A1FjAdIBwveHuBidMg/BuRYQ73thhCTDMXjfXM+EKICle4DFoATYvAAhmOQD9tIKDzShcHw4gYMPjGeO3nY+ic0RvNydblegM70uAQAxNx5vNuCaabpTYAzUhD8BWHw8cilg+1cbGfLl65gR+Nomq3JDmvnRag4B8AEgSAQaDWZymZCppxnWDqi8N0grVOUnP4mBArxhMaUEAQVgu/KGP/s4nVX99vC8AE1jSaQz6FIbKZMriMqNwgU4gS+FuGAFCUG9RPD8/EYHMla6FufxfAhQa9pRsJaUVxDNVnSVVU0UsQjrDzMmToT4aaeRNWAgdoX9FnXwXvvsbmrCL6ugCAOEAqNMBVYdVRdNNo8GspIoo4nUr7DjOSlEFVfGUTfzF/csLtcj3/HCAt9lzRendkEtrHwA9xUZMtAlA8WK3oeiQRypSfpMihFQx87iZYp936AbSwLbM+fKJA+4W6CjoBQAICtMJoF0HO+yAomIFJgBQy4askQwGAbvabdBgwFzliJvpAf9BfpzEAZMAeHl5/n5Phydir+fSUNdGptnX2NWZHQAm5PPrrWlMTQdNFCkhKTc7JIMyUJE6BXeHuIHIW6beCUCnlNwj+EsPOnFUPxxr9vhjH8U01cGU1nCaK2Rl6F6Q6pmfkxv8FPJnig0LTsM7kt8d3nLAkl/JmPwG7AsANlkQ0I00G76GhmrztsoWSXs8Qj7Xz1SdMLKvrHh97QB0AH3PzzegJaWvDtS+/BFAji7zCwq7j6CH0gfdGcWjqsBYtQcaVKROPVe36bq5Wl8CRNjg+9BHmpM/RlMMiZwB6dmzzSivUF5htzdrLp5OT9EMHn6gHO47bhBGab3bvHLAFQI7HfY0JFL2BQB9uIK/Jj6ySE5yIRSdzUqMFuZZk8MFvQB1dlrtzgQ6pz8B8oWk+AP1y8tSaIqUNU/ErIvV6+t6dRrrtkYTWMN2GRqRIKLTZn5ueLmGxwIr8H1LUaQPL6T4gHTDQo+Zk0C66Xh5WXX3BcDlSRCjr61izwqCGYU/AXgVaxA/tSoochuY6zWgK5sk30eMIfUIqcJTxefFgsHtjsjUHqP0OsuaTdu+ci290HiiY0r01wgYhnIN0DRe2o+GBhYHwGr19GmslvOg3ByPcAM1SJOgjzoKcUms4YUHJQEgJVFcvQKgd6C3aUPs89yfL4vPgJdiEebNga5kY7hJlYUeV1J7IvCwSmPF6yVE1SsArzSGQ/72J7wE4DfF9O7DnMwWAFR6sKcs7ENju+a0gpene3FKRiOZS9bVHmgaqljXkOgCbYnQuDrLFwMhc1mg3d8eNhklz+OuTtSYLLVpoRfahCeUADxuF0WForKnf3jIB8CQTkGEhV6L5/MrhK1WMTJGw1VFgZ0CCX8rhN+hW7c53RLneRZeHcwKgCHRKYuw0Hf53fpfOiNcrfIQ7Sx2+1DzxLHjiYPeO2E8opgMfSAQ8z4Cbm5QFCyLS/sR4t9V3Blr4jOVxTXiYCOKsAMqwLnE34SBgfQs0Y2l/8GTR2OdcQc7y38+A84ErCCJvGFYUo1xqs/y0NBQDPMF8ndnzJ9LH986uh452Op6d8lBX852ToD1uqZYgTRx6OZPsUNWFcQXoaU8HKKClD7WRfTyIL9WfxfGXi4Aj6v19ohCdUoxQwAof0aBNxbzIzdYMMsypA+hgpkmC5cfzIdfQV0uYQUAbW/CgmrH0wOdBqL3iYPbWz/MERkBSCQDFvMxmk4s3Rd3sCcAv+K62ARuRXShdtzkHj2D4IhNhVKjToNbGKFQErxs6PqfAD7CBx364megle4W6kL+89MzyX/lZ7xVktbwNaqFG1QIFP+GrquFSUHBaCEZxlA8Lr0G9CT+hnLdvr6co/DZiujCThxbI1OXDf7abeoqRy2GAsrUjZtxL6REAh/zLSY65ovCC0FOMVH6ptX7tEnuu/zXV350c+AXy5uGyg5q3KLZNEqSyGa63FM0ELIk8hk/nDKvAFKv5/uix9iICb9ecjB/oRwB4PtLbUIw85jsdReOyOg9n1zMRPPsmB8ACvIo5EOhiF7Pp304b/Bz+yYEE+DIz1lQHqOrdXv8MpmeWyqWQQVjjwC2ea0i2gN1lqFSaFeUXL9/f+oIJxcm++GVC6kIuokCB2JorrbMFMchx9Jhnrok8bpL/rTJNrwHCWRViLP9i0jNa3SqW06AJpuR69DTFi+gdsGhf9ljuvBFIyV/BbBsRg9YTvL5jazwttUjz1XFeiuWAE2hscLUp6oXxnRHW9KL0ZmnO64tG8MvAZrpTBAiUXee5fM64eX1pfvK/Yp0REfxhyajfeSFBZWYvNQv0Reqwczhhy/9LwCYEfUCKyF+RTP/Ds96eW1XpwudlscG2oHIQT9KFexO3HwIm4qmU8/jMaJ/esx5EU1ha9lm1xT0juIR7kX9HSn+bb8uzoAdvUBpUkze8xLKnMJiu24iHugOPZo6v8C7uBF3PBQlh2ZVkFTYDsm/L57p7nb1Djhu6npzrCNb5QGb5O/OA1X+TFan/YtHwWeAzbDHdM0m6ugW8uH161fSgNh4fJ3MB55YBj0vErHiNH3KnLxzmKKDkb868TIJgGqkhdTd8fDMc/96K3Twuur2GLKTqso8lmD6dDeyExsgmjo6wkDomNryZ4CmaxwAN6ZXJoe2Wq2qdn9829AhKV1OrPF1KuqSPItCOCTEp3GGUpIQAiAOyQaXS3gvvG7GY2i1EZ0Zv3RrGrqybPM4CKKc3kRBTJ3obooAlNbUVYXw5Lg6rYHLh5LS2VS1vwDcjJ0OwKMZj2rHLaRQWA+zak8BiB5SpFlCvXgWOXTkzchUxRo24qiyjNS+qn8CjJD0vdMKuG3zqB/h6y7KAXRkO9phDsiyPLYpNOA7FvNQoO7EZhMAJeW07+lfHCV4gZw0Qr5AYLXhjT5GQYbQayXIYLD/UZTlaRS5SOEmnNY1xtSfV9TOdVuNWU1t9sVRAqqKuOl2gPagLmPGHMocYyyOeehim8QJkjKP6Z0EXHZ8M765pYshh58wnKqkGkamW71PAMuhWNS5PnllMJk4Oh83jo6upDo2MaMFBMxz6HSWH5Te3hjuWPeCOKeOipsqPQp2hh8B8gTBruoMiM5BdF5o8KFpI89l+aZJWISq1rFdhwYH3Ixd/Etm/YDiKsW+TZMHum59vE/uI5pGJV0K0JET8mDgOfzNBX+yPw5chvYvd6MylR1PNs8AtEZOEHgm6w9mUcIPJXPMzvkEsE04QlnlCco0VdYniK6YNicwzBLrK7H4KE+YTvnQPAPGLlpCfAn9vYf+OUFusJTJ8OPhOMYM3e+Mv8j1sK+wnjPAoRujMg+DJGI9x7PZyBmPRV83AssTwz4FNsf68GhAFo8cbbsvI3/b9Jkt9M+/P3bgUjrEjHWHWi9ZdKUmf+LJH6CJnx0qlmU5E52KgK8AFEIUayIA/KxEALTR+NP/TXQF0PVebzgc6oZBr9YNANSvVtDvmxNL6dGj6OsViINiZFxXf9dpBxBPPDF3Gt1vGOY14H8AW7dH2VQzEAwAAAAASUVORK5CYII=";
+const $=id=>document.getElementById(id);
+const F=[["school","المدرسة",""],["teacher","الأستاذة","زينب مصباحي"],["year","السنة الدراسية","2026 - 2027"],["week","الأسبوع","01"],["level","المستوى","الأولى"],["field","الميدان","الرابع"],["activity","النشاط","قراءة وكتابة"]];
+$("fields").innerHTML=F.map(f=>`<div><label>${f[1]}</label><input id="f_${f[0]}" value="${f[2]}"></div>`).join("");
+let files=[],ctl=null;
+const draw=()=>{$("thumbs").innerHTML="";files.forEach((f,i)=>{const w=document.createElement("div");w.className="th";const m=document.createElement("img");m.src=URL.createObjectURL(f);const x=document.createElement("button");x.textContent="✕";x.onclick=()=>{files.splice(i,1);draw()};w.append(m,x);$("thumbs").appendChild(w)});$("cnt").textContent=files.length?files.length+" صورة جاهزة":"لم تُختر صورة بعد";$("go").disabled=!files.length};
+$("file").onchange=e=>{files=files.concat([...e.target.files]);e.target.value="";draw()};
+draw();
+const prep=async f=>{const bm=await createImageBitmap(f),k=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.85).split(",")[1]};
+const PROMPT=`أنت معلم خبير في تحضير مذكرات القراءة للسنة الأولى ابتدائي. الصور المرفقة لصفحة من كتاب القراءة. اقرأها بدقة واستخرج:
+- الحرف المدروس (حرف واحد) كما يظهر في عنوان الدرس أو الأحرف الملوّنة.
+- كلمات الصفحة التي فيها الحرف، منقولة حرفياً مع التشكيل كما في الكتاب، ولا تخترع كلمات ليست فيها.
+- مقاطع الحرف من جدول الحركات والمدود إن وُجد.
+- ثم اقترح كلمتين بسيطتين في كل موضع (بداية، وسط، نهاية) من كلمات الصفحة أولاً، وإن لم تكفِ فمن كلمات مألوفة للتلاميذ.
+أجب بـ JSON صالح فقط، بلا شرح ولا علامات كود:
+{"letter":"ب","words":["..."],"syllables":"بَ – بُ – بِ – با – بو – بي","start":["..."],"middle":["..."],"end":["..."]}`;
+const arr=v=>v.split(/[،,]/).map(x=>x.trim()).filter(Boolean);
+const fill=d=>{$("d_letter").value=d.letter||"";$("d_syllables").value=d.syllables||"";["words","start","middle","end"].forEach(k=>$("d_"+k).value=(d[k]||[]).join("، "))};
+const read=()=>({letter:$("d_letter").value.trim(),syllables:$("d_syllables").value.trim(),words:arr($("d_words").value),start:arr($("d_start").value),middle:arr($("d_middle").value),end:arr($("d_end").value)});
+$("mk").onclick=()=>{const d=read();if(!d.letter){$("msg").textContent="اكتب الحرف أولاً.";return}build(d);$("msg").textContent="تم إنشاء المذكرة ✓"};
+$("go").onclick=async()=>{
+ if(!files.length)return;
+ ctl=new AbortController();$("go").disabled=true;$("stop").hidden=false;$("msg").textContent="يجري تحليل الصور بواسطة Gemini...";
+ try{
+  const imgs=await Promise.all(files.map(async f=>({type:"image",source:{type:"base64",media_type:"image/jpeg",data:await prep(f)}})));
+  const r=await fetch("/.netlify/functions/analyze",{method:"POST",signal:ctl.signal,headers:{"content-type":"application/json"},body:JSON.stringify({model:$("model").value,accessCode:$("access").value.trim(),images:imgs,prompt:PROMPT})});
+  const j=await r.json();if(!r.ok)throw new Error(j.error||("HTTP "+r.status));
+  const t=(j.text||"").replace(/```json|```/g,"").trim();
+  const d=JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1));fill(d);build(read());$("msg").textContent="تمت تعبئة المذكرة ✓";
+ }catch(e){$("msg").textContent=e.name==="AbortError"?"أُوقف.":"تعذّر التحليل: "+e.message}
+ $("go").disabled=!files.length;$("stop").hidden=true;
+};
+$("stop").onclick=()=>ctl&&ctl.abort();
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const L=a=>a.map(x=>`<div class="ln" contenteditable="true">${esc(x)}</div>`).join("");
+const j=a=>(a||[]).join("، ");
+function build(d){
+ const v=k=>esc($("f_"+k).value),l=esc(d.letter||"");
+ const q=`"${l}"`;
+ const rows=[
+ [["المراحل","h"],["الوضعيات التعليمية التعلمية","h"],["التقويم","h"]],
+ ["وضعية الانطلاق",[`أعود إلى الكلمات والجمل التي ورد فيها الحرف ${q}.`,`أقرأ الكلمات أمام التلاميذ (${j(d.words)})، ثم أطلب منهم ترديدها.`,`أركز على سماع الصوت /${d.letter}/ وتمييزه.`,`أطلب من التلاميذ تحديد الكلمات التي يسمعون فيها صوت ${q}.`,"",""],[`يميز صوت ${q} سمعياً.`]],
+ ["وضعية بناء التعلمات",["قراءة المقاطع:",d.syllables,"أطلب من التلاميذ نطق المقاطع.","أنتقل إلى الوعي الصوتي:","أسمع: ما الصوت الذي سمعته؟","أفكك: مم تتكون الكلمة من أصوات؟","أركب: أجمع الأصوات، ما الكلمة؟",`أقدم كلمات تتضمن الحرف (${d.letter}) في مواقع مختلفة.`,"أحدد مع التلاميذ موقع الحرف:",`في بداية الكلمة: ${j(d.start)}`,`في وسط الكلمة: ${j(d.middle)}`,`في نهاية الكلمة: ${j(d.end)}`,"أطلب من التلاميذ تركيب المقاطع لتكوين كلمات جديدة.","أعطي كلمات ناقصة وأطلب إتمامها بالمقطع المناسب.","أوظف الكلمات في جمل بسيطة."],[`يميز صوت /${d.letter}/.`,"يفكك الكلمات إلى أصوات.","يدمج الأصوات لتكوين الكلمة.","يميز شكل الحرف وموقعه في الكلمة.","يقرأ المقاطع والكلمات قراءة سليمة."],1],
+ ["وضعية الاستثمار",["إنجاز تمرين دفتر الأنشطة.","قراءة الكلمات والمقاطع الجديدة.","تركيب كلمات من الحروف والمقاطع المكتسبة.","قراءة الكلمات في جمل بسيطة.",`الانتقال إلى الكتابة: كتابة الحرف ${q} بالحركات المختلفة.`,"","",""],["يوظف الحرف في كلمات جديدة.","يقرأ كلمات لم يسبق له حفظها.","يكتب الحرف كتابة صحيحة.","يقرأ الكلمات والجمل قراءة سليمة."]]];
+ const lab=(a,b)=>`<div class="ln" contenteditable="true"><b>${a}: </b>${b}</div>`;
+ let h=`<table dir="rtl"><colgroup><col width="14%"><col width="29%"><col width="29%"><col width="28%"></colgroup>
+ <tr><td>${lab("المدرسة",v("school"))}</td><td colspan="2">${lab("النشاط",v("activity"))}</td><td>${lab("المستوى",v("level"))}</td></tr>
+ <tr><td>${lab("الأستاذة",v("teacher"))}</td><td>${lab("السنة الدراسية",v("year"))}</td><td>${lab("الميدان",v("field"))}</td><td>${lab("الأسبوع",v("week"))}</td></tr>
+ <tr><td colspan="4">${lab("المحتوى المعرفي",`تثبيت الحرف الأول (${l}).`)}</td></tr>
+ <tr><td colspan="4">${lab("الكفاءة الختامية","يتحدث ويعبر بصفة سليمة، ويتواصل ويتفاعل على مبنى الكلمات، ويقرأ الجمل الاسمية والفعلية المفيدة متجاوزاً الكلمة إلى الجملة.")}</td></tr>
+ <tr><td colspan="4">${lab("الكفاءة المستهدفة","يربط بين الحرف والصوت المقابل له، ويميز شكله في بداية الكلمة ووسطها ونهايتها.")}<div class="ln">&nbsp;</div></td></tr>
+ <tr><td class="h">المراحل</td><td colspan="2" class="h">الوضعيات التعليمية التعلمية</td><td class="h">التقويم</td></tr>`;
+ rows.slice(1).forEach(r=>{h+=`<tr><td class="st">${r[0]}${r[3]?`<img src="data:image/png;base64,${BF}" alt="">`:""}</td><td colspan="2">${L(r[1])}</td><td>${L(r[2])}</td></tr>`});
+ $("paper").innerHTML=h+"</table>";$("out").hidden=false;$("dl").disabled=false;$("out").scrollIntoView({behavior:"smooth"});
+}
+$("dl").onclick=async()=>{
+ const D=window.docx;if(!D){$("msg").textContent="تعذّر تحميل مكتبة الوورد، تأكد من الاتصال بالإنترنت وأعد فتح الصفحة.";return}
+ const bd={style:D.BorderStyle.SINGLE,size:12,color:"000000"},B={top:bd,bottom:bd,left:bd,right:bd};
+ const W=[1500,3000,3000,2966];
+ const rn=(t,b)=>new D.TextRun({text:t,font:"Arial",rtl:true,size:22,bold:b});
+ const para=el=>{const b=el.querySelector("b");let kids=[];if(b){kids=[rn(b.textContent,true),rn(el.textContent.slice(b.textContent.length))]}else kids=[rn(el.textContent.replace(/\u00a0/g," "))];
+  return new D.Paragraph({bidirectional:true,alignment:D.AlignmentType.RIGHT,spacing:{after:40},children:kids})};
+ const trs=[...$("paper").querySelectorAll("tr")].map(tr=>{let ci=0;return new D.TableRow({children:[...tr.children].map(td=>{
+  const span=td.colSpan||1;let w=0;for(let k=0;k<span;k++)w+=W[ci+k];ci+=span;
+  const isH=td.classList.contains("h"),isS=td.classList.contains("st");
+  const ch=[];
+  if(isH||isS)ch.push(new D.Paragraph({bidirectional:true,alignment:D.AlignmentType.CENTER,children:[rn(td.childNodes[0].textContent,true)]}));
+  else td.querySelectorAll(".ln").forEach(e=>ch.push(para(e)));
+  if(td.querySelector("img")){const bin=atob(BF),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+   ch.push(new D.Paragraph({alignment:D.AlignmentType.CENTER,children:[new D.ImageRun({data:u,type:"png",transformation:{width:70,height:106}})]}))}
+  if(!ch.length)ch.push(new D.Paragraph({children:[]}));
+  return new D.TableCell({width:{size:w,type:D.WidthType.DXA},columnSpan:span>1?span:undefined,borders:B,verticalAlign:isH||isS?D.VerticalAlign.CENTER:D.VerticalAlign.TOP,shading:isH?{type:D.ShadingType.CLEAR,fill:"F8A5F5",color:"auto"}:undefined,margins:{top:50,bottom:50,left:100,right:100},children:ch})})})});
+ const doc=new D.Document({sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:600,bottom:600,left:720,right:720}}},children:[new D.Table({width:{size:10466,type:D.WidthType.DXA},columnWidths:W,visuallyRightToLeft:true,rows:trs})]}]});
+ try{const blob=await D.Packer.toBlob(doc);const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="مذكرة.docx";document.body.appendChild(a);a.click();a.remove();}catch(e){$("msg").textContent="تعذّر حفظ الملف.";}
+};
+</script></body></html>
